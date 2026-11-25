@@ -1,13 +1,11 @@
 import { useEffect, useState } from 'react';
 import { BrowserRouter, NavLink, Route, Routes, useLocation } from 'react-router-dom';
 import {
-  Activity,
   AlertTriangle,
   ArrowLeftRight,
   Boxes,
   LayoutDashboard,
   Pill,
-  RefreshCw,
   ShieldCheck,
 } from 'lucide-react';
 import api from './api';
@@ -76,42 +74,18 @@ const PAGE_META = {
 
 function AppShell() {
   const location = useLocation();
-  const [backendOnline, setBackendOnline] = useState(null);
   const [criticalCount, setCriticalCount] = useState(0);
-  const [checkingHealth, setCheckingHealth] = useState(false);
-
-  const checkStatus = async () => {
-    setCheckingHealth(true);
-    try {
-      const [, upcomingRes] = await Promise.all([
-        api.get('/medications'),
-        api.get('/expiry/upcoming', { params: { days: 7 } }),
-      ]);
-      setBackendOnline(true);
-      setCriticalCount(Array.isArray(upcomingRes.data) ? upcomingRes.data.length : 0);
-    } catch {
-      setBackendOnline(false);
-    } finally {
-      setCheckingHealth(false);
-    }
-  };
 
   useEffect(() => {
     let cancelled = false;
     (async () => {
       try {
-        const [, upcomingRes] = await Promise.all([
-          api.get('/medications'),
-          api.get('/expiry/upcoming', { params: { days: 7 } }),
-        ]);
+        const upcomingRes = await api.get('/expiry/upcoming', { params: { days: 7 } });
         if (!cancelled) {
-          setBackendOnline(true);
           setCriticalCount(Array.isArray(upcomingRes.data) ? upcomingRes.data.length : 0);
         }
       } catch {
-        if (!cancelled) {
-          setBackendOnline(false);
-        }
+        // Ignore transient network failures in sidebar badge polling
       }
     })();
     return () => {
@@ -124,7 +98,7 @@ function AppShell() {
   return (
     <div className="flex min-h-screen bg-slate-50">
       {/* Persistent Dark Slate/Navy Sidebar */}
-      <aside className="sticky top-0 flex h-screen w-64 shrink-0 flex-col justify-between bg-gradient-to-b from-slate-950 via-slate-900 to-indigo-950 text-slate-100 shadow-xl lg:w-72">
+      <aside className="sticky top-0 flex h-screen w-64 shrink-0 flex-col bg-gradient-to-b from-slate-950 via-slate-900 to-indigo-950 text-slate-100 shadow-xl lg:w-72">
         <div>
           {/* Brand Header */}
           <div className="flex items-center gap-3 border-b border-slate-800/80 px-6 py-5">
@@ -191,44 +165,6 @@ function AppShell() {
                 </NavLink>
               ))}
             </nav>
-          </div>
-        </div>
-
-        {/* Backend Connection Status Footer */}
-        <div className="border-t border-slate-800/80 p-4">
-          <div className="rounded-xl bg-slate-800/60 p-3.5 ring-1 ring-white/5">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <span
-                  className={`h-2.5 w-2.5 rounded-full ${
-                    backendOnline === true
-                      ? 'bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.8)]'
-                      : backendOnline === false
-                        ? 'bg-rose-500'
-                        : 'bg-amber-400'
-                  }`}
-                />
-                <span className="text-xs font-semibold text-slate-200">
-                  {backendOnline === true
-                    ? 'FastAPI Connected'
-                    : backendOnline === false
-                      ? 'Backend Offline'
-                      : 'Connecting...'}
-                </span>
-              </div>
-              <button
-                type="button"
-                onClick={checkStatus}
-                title="Refresh API connection"
-                className="rounded-lg p-1 text-slate-400 transition hover:bg-slate-700 hover:text-white"
-              >
-                <RefreshCw className={`h-3.5 w-3.5 ${checkingHealth ? 'animate-spin' : ''}`} />
-              </button>
-            </div>
-            <p className="mt-1.5 flex items-center gap-1.5 text-[11px] text-slate-400">
-              <Activity className="h-3 w-3 text-teal-400" />
-              <span>http://localhost:8000</span>
-            </p>
           </div>
         </div>
       </aside>
