@@ -9,6 +9,7 @@ import {
   CheckCircle2,
   Clock,
   Pill,
+  Plus,
   RefreshCw,
 } from 'lucide-react';
 import api, { getErrorMessage } from '../api';
@@ -102,7 +103,6 @@ export default function Dashboard() {
       value: meds.length,
       subtext: `${meds.filter((m) => m.type === 'brand').length} brand · ${meds.filter((m) => m.type === 'generic').length} generic`,
       icon: Pill,
-      accentBorder: 'border-t-4 border-t-indigo-600',
       iconBg: 'bg-indigo-100 text-indigo-700',
       valueColor: 'text-indigo-950',
     },
@@ -111,7 +111,6 @@ export default function Dashboard() {
       value: batches.length,
       subtext: `${totalUnits.toLocaleString()} total units on shelves`,
       icon: Boxes,
-      accentBorder: 'border-t-4 border-t-teal-500',
       iconBg: 'bg-teal-100 text-teal-700',
       valueColor: 'text-teal-950',
     },
@@ -120,7 +119,6 @@ export default function Dashboard() {
       value: upcoming7.length,
       subtext: upcoming7.length > 0 ? 'Immediate FEFO or quarantine' : 'No critical expiries',
       icon: AlertTriangle,
-      accentBorder: upcoming7.length > 0 ? 'border-t-4 border-t-rose-600' : 'border-t-4 border-t-emerald-500',
       iconBg: upcoming7.length > 0 ? 'bg-rose-100 text-rose-700' : 'bg-emerald-100 text-emerald-700',
       valueColor: upcoming7.length > 0 ? 'text-rose-700' : 'text-emerald-700',
     },
@@ -129,7 +127,6 @@ export default function Dashboard() {
       value: alerts.length,
       subtext: `${upcoming30.length} batches expiring within 30d`,
       icon: BellRing,
-      accentBorder: alerts.length > 0 ? 'border-t-4 border-t-amber-500' : 'border-t-4 border-t-blue-500',
       iconBg: alerts.length > 0 ? 'bg-amber-100 text-amber-700' : 'bg-blue-100 text-blue-700',
       valueColor: alerts.length > 0 ? 'text-amber-800' : 'text-slate-900',
     },
@@ -137,6 +134,29 @@ export default function Dashboard() {
 
   return (
     <div className="space-y-6">
+      <section className="relative isolate overflow-hidden rounded-[28px] border border-slate-800/70 bg-gradient-to-br from-slate-950 via-slate-900 to-indigo-950 px-6 py-6 text-white shadow-[0_22px_55px_rgba(30,41,59,0.2)] sm:px-8 sm:py-7">
+        <div className="pointer-events-none absolute -right-12 -top-24 -z-10 h-72 w-72 rounded-full bg-indigo-500/25 blur-3xl" />
+        <div className="pointer-events-none absolute right-44 top-20 -z-10 h-40 w-40 rounded-full bg-teal-400/10 blur-3xl" />
+        <div className="relative flex flex-wrap items-end justify-between gap-5">
+          <div className="max-w-2xl">
+            <span className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.07] px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.16em] text-slate-300 backdrop-blur-xl">
+              <span className="h-1.5 w-1.5 rounded-full bg-teal-300 shadow-[0_0_12px_rgba(94,234,212,0.8)]" />
+              Pharmacy operations
+            </span>
+            <h3 className="mt-4 text-2xl font-semibold tracking-tight sm:text-[28px]">Stock that stays one step ahead.</h3>
+            <p className="mt-2 max-w-xl text-sm leading-6 text-slate-300">Review upcoming expiries, keep your catalog current, and find an alternative when a medicine runs out.</p>
+          </div>
+          <div className="flex flex-wrap gap-2.5">
+            <Link to="/batches" className="inline-flex items-center gap-2 rounded-xl bg-white px-4 py-2.5 text-sm font-semibold text-slate-900 shadow-lg shadow-black/10 transition hover:bg-slate-100">
+              <Plus className="h-4 w-4" /> Add stock
+            </Link>
+            <Link to="/expiry-alerts" className="inline-flex items-center gap-2 rounded-xl border border-white/15 bg-white/[0.08] px-4 py-2.5 text-sm font-semibold text-white backdrop-blur-xl transition hover:bg-white/[0.14]">
+              <AlertTriangle className="h-4 w-4" /> Review expiries
+            </Link>
+          </div>
+        </div>
+      </section>
+
       {error && (
         <div className="flex items-center justify-between rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800 shadow-sm">
           <span>{error}</span>
@@ -153,7 +173,7 @@ export default function Dashboard() {
           return (
             <div
               key={card.label}
-              className={`card-surface ${card.accentBorder} p-5 transition-transform duration-150 hover:-translate-y-0.5 hover:shadow-lg`}
+              className="card-surface p-5 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-xl"
             >
               <div className="flex items-start justify-between">
                 <div>
