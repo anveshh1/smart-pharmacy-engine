@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { BrowserRouter, NavLink, Route, Routes, useLocation } from 'react-router-dom';
 import {
+  Activity,
   AlertTriangle,
   ArrowLeftRight,
   Boxes,
@@ -51,24 +52,29 @@ const NAV_ITEMS = [
 
 const PAGE_META = {
   '/': {
-    title: 'Operations Dashboard',
-    subtitle: 'Live pharmacy inventory health, FEFO watchlist, and alert status',
+    eyebrow: 'YOUR PHARMACY, AT A GLANCE',
+    title: 'Good day, team',
+    subtitle: 'Here’s the latest from your inventory and expiry watchlist.',
   },
   '/medications': {
+    eyebrow: 'CATALOG',
     title: 'Medication Catalog',
-    subtitle: 'Manage brand and generic formulations and map active ingredients',
+    subtitle: 'Keep your formulations, pricing, and active ingredients in one place.',
   },
   '/batches': {
-    title: 'Batch Inventory & FEFO Dispensing',
-    subtitle: 'Ingest incoming stock lots and dispatch earliest-expiring units first',
+    eyebrow: 'INVENTORY',
+    title: 'Batches & dispensing',
+    subtitle: 'Track every lot and dispense stock in expiry order.',
   },
   '/substitutes': {
-    title: 'Generic Substitute Mapper',
-    subtitle: 'NetworkX 2-hop bio-equivalent alternative finder for stockouts',
+    eyebrow: 'CARE CONTINUITY',
+    title: 'Find a substitute',
+    subtitle: 'Quickly find an in-stock alternative with a matching active ingredient.',
   },
   '/expiry-alerts': {
-    title: 'Min-Heap Expiry & Quarantine Monitor',
-    subtitle: 'Prioritized shelf-life tracking with instant quarantine risk signals',
+    eyebrow: 'STOCK HEALTH',
+    title: 'Expiry watchlist',
+    subtitle: 'See what needs attention and keep every shelf ready for patients.',
   },
 };
 
@@ -96,37 +102,37 @@ function AppShell() {
   const meta = PAGE_META[location.pathname] || PAGE_META['/'];
 
   return (
-    <div className="flex min-h-screen bg-slate-50">
-      {/* Persistent Dark Slate/Navy Sidebar */}
-      <aside className="sticky top-0 flex h-screen w-64 shrink-0 flex-col bg-gradient-to-b from-slate-950 via-slate-900 to-indigo-950 text-slate-100 shadow-xl lg:w-72">
+    <div className="flex min-h-screen flex-col lg:flex-row">
+      <aside className="z-20 flex w-full shrink-0 flex-col border-b border-white/10 bg-slate-950/95 text-slate-100 backdrop-blur-2xl lg:sticky lg:top-5 lg:m-5 lg:h-[calc(100vh-2.5rem)] lg:w-72 lg:rounded-[28px] lg:border lg:shadow-[0_24px_60px_rgba(15,23,42,0.25)]">
         <div>
-          {/* Brand Header */}
-          <div className="flex items-center gap-3 border-b border-slate-800/80 px-6 py-5">
-            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-teal-400 via-cyan-500 to-indigo-600 shadow-lg shadow-teal-500/25">
-              <ShieldCheck className="h-6 w-6 text-white" />
+          <div className="flex items-center justify-between border-b border-white/[0.08] px-5 py-4 lg:px-6 lg:py-6">
+            <div className="flex items-center gap-3">
+            <div className="flex h-11 w-11 items-center justify-center rounded-2xl border border-white/15 bg-gradient-to-br from-white/20 to-white/5 shadow-inner shadow-white/10">
+              <ShieldCheck className="h-5 w-5 text-teal-200" />
             </div>
             <div>
-              <h1 className="text-base font-bold tracking-tight text-white">PharmaPulse</h1>
-              <p className="text-xs font-medium text-teal-300/90">Expiry &amp; Substitute Engine</p>
+              <h1 className="text-[15px] font-semibold tracking-tight text-white">PharmaPulse</h1>
+              <p className="mt-0.5 text-[11px] font-medium text-slate-400">Pharmacy workspace</p>
             </div>
           </div>
+          <span className="rounded-full border border-emerald-300/15 bg-emerald-300/[0.08] px-2.5 py-1 text-[10px] font-semibold text-emerald-200 lg:hidden">Live</span>
+          </div>
 
-          {/* Navigation Links */}
-          <div className="px-4 py-6">
-            <p className="mb-3 px-3 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
-              Pharmacy Workspace
+          <div className="px-3 py-3 lg:px-4 lg:py-6">
+            <p className="mb-3 hidden px-3 text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-500 lg:block">
+              Workspace
             </p>
-            <nav className="space-y-1.5">
+            <nav className="flex gap-1 overflow-x-auto pb-1 lg:flex-col lg:gap-1.5 lg:overflow-visible lg:pb-0">
               {NAV_ITEMS.map(({ to, label, icon: Icon, end, description }) => (
                 <NavLink
                   key={to}
                   to={to}
                   end={end}
                   className={({ isActive }) =>
-                    `group flex items-center justify-between rounded-xl px-3.5 py-3 text-sm font-medium transition-all duration-150 ${
+                    `group flex min-w-max items-center justify-between rounded-2xl px-3 py-2.5 text-sm font-medium transition-all duration-200 lg:w-full lg:px-3.5 lg:py-3 ${
                       isActive
-                        ? 'bg-gradient-to-r from-indigo-600 to-teal-500 text-white shadow-lg shadow-indigo-900/40'
-                        : 'text-slate-300 hover:bg-slate-800/70 hover:text-white'
+                        ? 'bg-white/[0.12] text-white ring-1 ring-inset ring-white/[0.12] shadow-lg shadow-black/10'
+                        : 'text-slate-400 hover:bg-white/[0.06] hover:text-white'
                     }`
                   }
                 >
@@ -135,14 +141,14 @@ function AppShell() {
                       <div className="flex items-center gap-3">
                         <Icon
                           className={`h-5 w-5 shrink-0 transition-colors ${
-                            isActive ? 'text-white' : 'text-slate-400 group-hover:text-teal-300'
+                            isActive ? 'text-teal-200' : 'text-slate-500 group-hover:text-slate-200'
                           }`}
                         />
                         <div>
-                          <div className="leading-tight">{label}</div>
+                          <div className="leading-tight">{label === 'Batches & FEFO' ? 'Batches' : label}</div>
                           <div
-                            className={`text-[11px] leading-tight ${
-                              isActive ? 'text-indigo-100' : 'text-slate-500 group-hover:text-slate-400'
+                            className={`hidden text-[10px] leading-tight lg:block ${
+                              isActive ? 'text-slate-300' : 'text-slate-600 group-hover:text-slate-400'
                             }`}
                           >
                             {description}
@@ -153,8 +159,8 @@ function AppShell() {
                         <span
                           className={`ml-2 rounded-full px-2 py-0.5 text-xs font-bold ${
                             isActive
-                              ? 'bg-white/25 text-white'
-                              : 'bg-rose-500/20 text-rose-300 ring-1 ring-rose-500/40'
+                              ? 'bg-rose-300/20 text-rose-100'
+                              : 'bg-rose-400/10 text-rose-200 ring-1 ring-rose-300/15'
                           }`}
                         >
                           {criticalCount}
@@ -167,25 +173,32 @@ function AppShell() {
             </nav>
           </div>
         </div>
+        <div className="mt-auto hidden px-5 pb-5 lg:block">
+          <div className="flex items-center gap-3 rounded-2xl border border-white/[0.08] bg-white/[0.04] p-3">
+            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-300/10 text-emerald-200"><Activity className="h-4 w-4" /></span>
+            <div><p className="text-xs font-semibold text-slate-200">All systems ready</p><p className="mt-0.5 text-[10px] text-slate-500">Inventory engine connected</p></div>
+          </div>
+        </div>
       </aside>
 
-      {/* Main Content Area */}
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-10 border-b border-slate-200/80 bg-white/85 px-6 py-4 backdrop-blur-md lg:px-8">
-          <div className="flex flex-wrap items-center justify-between gap-3">
+        <header className="z-10 px-5 pb-3 pt-5 sm:px-7 lg:sticky lg:top-0 lg:px-10 lg:pb-4 lg:pt-7">
+          <div className="flex flex-wrap items-center justify-between gap-4 rounded-[24px] border border-white/75 bg-white/65 px-5 py-4 shadow-[0_12px_36px_rgba(48,62,91,0.06)] backdrop-blur-2xl sm:px-6">
             <div>
-              <h2 className="text-xl font-bold tracking-tight text-slate-900">{meta.title}</h2>
-              <p className="text-sm text-slate-500">{meta.subtitle}</p>
+              <p className="mb-1 text-[9px] font-bold uppercase tracking-[0.2em] text-indigo-500">{meta.eyebrow}</p>
+              <h2 className="text-xl font-semibold tracking-tight text-slate-900 sm:text-[22px]">{meta.title}</h2>
+              <p className="mt-1 text-xs text-slate-500 sm:text-sm">{meta.subtitle}</p>
             </div>
-            <div className="flex items-center gap-2">
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-indigo-50 px-3 py-1 text-xs font-semibold text-indigo-700 ring-1 ring-indigo-200/70">
-                FEFO + Graph Engine Active
+            <div className="hidden items-center gap-2.5 rounded-full border border-emerald-100 bg-emerald-50/80 px-3.5 py-2 sm:flex">
+              <span className="relative flex h-2 w-2"><span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-60" /><span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500" /></span>
+              <span className="text-xs font-semibold text-emerald-800">
+                Inventory is up
               </span>
             </div>
           </div>
         </header>
 
-        <main className="flex-1 p-6 lg:p-8">
+        <main className="mx-auto w-full max-w-[1600px] flex-1 px-5 pb-8 pt-3 sm:px-7 lg:px-10 lg:pb-10 lg:pt-4">
           <Routes>
             <Route path="/" element={<Dashboard />} />
             <Route path="/medications" element={<Medications />} />
