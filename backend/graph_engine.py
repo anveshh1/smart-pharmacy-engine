@@ -197,7 +197,7 @@ def demo():
 
     # Simulate: "Crocin is out of stock — what can we substitute?"
     target = "med_crocin"
-    print(f"🔍 Looking for substitutes for: {G.nodes[target]['name']}")
+    print(f"Looking for substitutes for: {G.nodes[target]['name']}")
     print("-" * 50)
 
     # Hop 1: Crocin → Paracetamol (ingredient)
@@ -210,13 +210,13 @@ def demo():
         print(f"   Hop 2 → Candidates via {G.nodes[ing]['name']}:")
         for c in candidates:
             score = G.edges[ing, c]["equivalence_score"]
-            print(f"      ✅ {G.nodes[c]['name']}  (score: {score}, cost: ₹{G.nodes[c]['unit_cost']})")
+            print(f"      [OK] {G.nodes[c]['name']}  (score: {score}, cost: ₹{G.nodes[c]['unit_cost']})")
 
     print("\n" + "=" * 60)
 
     # Also demo for Brufen
     target2 = "med_brufen"
-    print(f"\n🔍 Looking for substitutes for: {G.nodes[target2]['name']}")
+    print(f"\nLooking for substitutes for: {G.nodes[target2]['name']}")
     print("-" * 50)
     ingredients2 = [n for n in G.neighbors(target2) if G.nodes[n]["type"] == "ingredient"]
     print(f"   Hop 1 → Shared ingredients: {[G.nodes[i]['name'] for i in ingredients2]}")
@@ -225,7 +225,7 @@ def demo():
         print(f"   Hop 2 → Candidates via {G.nodes[ing]['name']}:")
         for c in candidates:
             score = G.edges[ing, c]["equivalence_score"]
-            print(f"      ✅ {G.nodes[c]['name']}  (score: {score}, cost: ₹{G.nodes[c]['unit_cost']})")
+            print(f"      [OK] {G.nodes[c]['name']}  (score: {score}, cost: ₹{G.nodes[c]['unit_cost']})")
 
 
 if __name__ == "__main__":

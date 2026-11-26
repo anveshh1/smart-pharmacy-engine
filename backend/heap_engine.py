@@ -174,15 +174,15 @@ def demo():
     # Mock batches: (name, expiry_date, quantity)
     mock_batches = [
         {"id": 1, "name": "Crocin Batch-A",       "expiry": date(2026, 12, 1),  "qty": 100},
-        {"id": 2, "name": "Dolo 650 Batch-B",     "expiry": date(2026, 11, 27), "qty": 50},   # ⚠ 2 days away!
+        {"id": 2, "name": "Dolo 650 Batch-B",     "expiry": date(2026, 11, 27), "qty": 50},   # 2 days away!
         {"id": 3, "name": "Paracetamol Batch-C",  "expiry": date(2027, 3, 15),  "qty": 200},
-        {"id": 4, "name": "Brufen Batch-D",       "expiry": date(2026, 11, 29), "qty": 75},    # ⚠ 4 days
+        {"id": 4, "name": "Brufen Batch-D",       "expiry": date(2026, 11, 29), "qty": 75},    # 4 days
         {"id": 5, "name": "Ibuprofen Batch-E",    "expiry": date(2026, 12, 25), "qty": 150},
     ]
 
     # Push all into the heap
     demo_heap = []
-    print("\n📦 Pushing batches onto the heap:\n")
+    print("\nPushing batches onto the heap:\n")
     for b in mock_batches:
         ts = _date_to_ts(b["expiry"])
         heapq.heappush(demo_heap, (ts, b["id"], b["name"]))
@@ -191,18 +191,18 @@ def demo():
     print(f"\n   Heap size: {len(demo_heap)}")
 
     # Pop them in order (soonest first)
-    print("\n🔥 Popping in FEFO order (soonest expires first):\n")
+    print("\nPopping in FEFO order (soonest expires first):\n")
     order = 1
     while demo_heap:
         ts, bid, name = heapq.heappop(demo_heap)
         exp_date = datetime.fromtimestamp(ts).date()
         days_left = (exp_date - date.today()).days
         if days_left <= 3:
-            flag = "🔴 RED"
+            flag = "[RED]"
         elif days_left <= 7:
-            flag = "🟡 YELLOW"
+            flag = "[YELLOW]"
         else:
-            flag = "🟢 GREEN"
+            flag = "[GREEN]"
         print(f"   {order}. {name}  →  expires {exp_date}  ({days_left}d left)  {flag}")
         order += 1
 
