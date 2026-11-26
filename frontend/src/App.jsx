@@ -81,6 +81,7 @@ const PAGE_META = {
 function AppShell() {
   const location = useLocation();
   const [criticalCount, setCriticalCount] = useState(0);
+  const [apiOnline, setApiOnline] = useState(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -88,10 +89,13 @@ function AppShell() {
       try {
         const upcomingRes = await api.get('/expiry/upcoming', { params: { days: 7 } });
         if (!cancelled) {
+          setApiOnline(true);
           setCriticalCount(Array.isArray(upcomingRes.data) ? upcomingRes.data.length : 0);
         }
       } catch {
-        // Ignore transient network failures in sidebar badge polling
+        if (!cancelled) {
+          setApiOnline(false);
+        }
       }
     })();
     return () => {
@@ -175,8 +179,29 @@ function AppShell() {
         </div>
         <div className="mt-auto hidden px-5 pb-5 lg:block">
           <div className="flex items-center gap-3 rounded-2xl border border-white/[0.08] bg-white/[0.04] p-3">
-            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-300/10 text-emerald-200"><Activity className="h-4 w-4" /></span>
-            <div><p className="text-xs font-semibold text-slate-200">All systems ready</p><p className="mt-0.5 text-[10px] text-slate-500">Inventory engine connected</p></div>
+            <span
+              className={`flex h-9 w-9 items-center justify-center rounded-xl ${
+                apiOnline === false
+                  ? 'bg-rose-400/15 text-rose-200'
+                  : apiOnline === true
+                    ? 'bg-emerald-300/10 text-emerald-200'
+                    : 'bg-amber-300/10 text-amber-200'
+              }`}
+            >
+              <Activity className="h-4 w-4" />
+            </span>
+            <div>
+              <p className="text-xs font-semibold text-slate-200">
+                {apiOnline === false
+                  ? 'Backend unreachable'
+                  : apiOnline === true
+                    ? 'All systems ready'
+                    : 'Checking server...'}
+              </p>
+              <p className="mt-0.5 text-[10px] text-slate-500">
+                {apiOnline === false ? 'Start FastAPI on port 8000' : 'Inventory engine connected'}
+              </p>
+            </div>
           </div>
         </div>
       </aside>
@@ -189,10 +214,43 @@ function AppShell() {
               <h2 className="text-xl font-semibold tracking-tight text-slate-900 sm:text-[22px]">{meta.title}</h2>
               <p className="mt-1 text-xs text-slate-500 sm:text-sm">{meta.subtitle}</p>
             </div>
-            <div className="hidden items-center gap-2.5 rounded-full border border-emerald-100 bg-emerald-50/80 px-3.5 py-2 sm:flex">
-              <span className="relative flex h-2 w-2"><span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-60" /><span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500" /></span>
-              <span className="text-xs font-semibold text-emerald-800">
-                Inventory is up
+            <div
+              className={`hidden items-center gap-2.5 rounded-full border px-3.5 py-2 sm:flex ${
+                apiOnline === false
+                  ? 'border-rose-200 bg-rose-50/90'
+                  : apiOnline === true
+                    ? 'border-emerald-100 bg-emerald-50/80'
+                    : 'border-amber-200 bg-amber-50/80'
+              }`}
+            >
+              <span className="relative flex h-2 w-2">
+                {apiOnline === true && (
+                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-60" />
+                )}
+                <span
+                  className={`relative inline-flex h-2 w-2 rounded-full ${
+                    apiOnline === false
+                      ? 'bg-rose-500'
+                      : apiOnline === true
+                        ? 'bg-emerald-500'
+                        : 'bg-amber-400'
+                  }`}
+                />
+              </span>
+              <span
+                className={`text-xs font-semibold ${
+                  apiOnline === false
+                    ? 'text-rose-800'
+                    : apiOnline === true
+                      ? 'text-emerald-800'
+                      : 'text-amber-800'
+                }`}
+              >
+                {apiOnline === false
+                  ? 'Backend offline'
+                  : apiOnline === true
+                    ? 'Inventory is up'
+                    : 'Connecting...'}
               </span>
             </div>
           </div>
