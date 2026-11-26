@@ -40,11 +40,11 @@ load_dotenv()
 
 DATABASE_URL = os.getenv("DATABASE_URL", "sqlite:///./pharmacy_dev.db")
 
-# SQLite needs check_same_thread=False; Postgres does not.
+# SQLite needs check_same_thread=False; Postgres uses pool_pre_ping to drop stale connections.
 if DATABASE_URL.startswith("sqlite"):
     engine = create_engine(DATABASE_URL, connect_args={"check_same_thread": False})
 else:
-    engine = create_engine(DATABASE_URL)
+    engine = create_engine(DATABASE_URL, pool_pre_ping=True, pool_recycle=300)
 
 SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 Base = declarative_base()
@@ -54,10 +54,13 @@ Base = declarative_base()
 # Helper: get a DB session (used as a FastAPI dependency)
 # ---------------------------------------------------------------------------
 def get_db():
-    """Yield a SQLAlchemy session and ensure it closes after the request."""
+    """Yield a SQLAlchemy session and ensure clean rollback/close."""
     db = SessionLocal()
     try:
         yield db
+    except Exception:
+        db.rollback()
+        raise
     finally:
         db.close()
 

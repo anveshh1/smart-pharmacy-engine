@@ -16,9 +16,12 @@ Docs: http://localhost:8000/docs
 from datetime import date, datetime, timedelta
 from typing import List, Optional
 
-from fastapi import Depends, FastAPI, HTTPException, Query
+from fastapi import Depends, FastAPI, HTTPException, Query, Request
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 from pydantic import BaseModel
+from sqlalchemy import func
+from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 from sqlalchemy.orm import Session
 
 from backend.models import (
@@ -136,6 +139,24 @@ app.add_middleware(
 )
 
 
+@app.exception_handler(IntegrityError)
+async def integrity_error_handler(_request: Request, _exc: IntegrityError):
+    """Return 409 JSON inside FastAPI so CORSMiddleware attaches CORS headers."""
+    return JSONResponse(
+        status_code=409,
+        content={"detail": "Record already exists or violates a database constraint."},
+    )
+
+
+@app.exception_handler(SQLAlchemyError)
+async def sqlalchemy_error_handler(_request: Request, _exc: SQLAlchemyError):
+    """Return 503 JSON inside FastAPI so DB hiccups surface cleanly with CORS headers."""
+    return JSONResponse(
+        status_code=503,
+        content={"detail": "Database temporarily unavailable. Please retry."},
+    )
+
+
 # ───────────────────────────────────────────────────────────────────────────
 # MEDICATIONS
 # ───────────────────────────────────────────────────────────────────────────
@@ -197,7 +218,15 @@ def delete_medication(med_id: int, db: Session = Depends(get_db)):
 # ───────────────────────────────────────────────────────────────────────────
 @app.post("/ingredients", response_model=IngredientOut, status_code=201)
 def create_ingredient(ing: IngredientCreate, db: Session = Depends(get_db)):
-    db_ing = Ingredient(name=ing.name)
+    clean_name = ing.name.strip()
+    existing = (
+        db.query(Ingredient)
+        .filter(func.lower(Ingredient.name) == clean_name.lower())
+        .first()
+    )
+    if existing:
+        raise HTTPException(409, f"Ingredient '{clean_name}' already exists")
+    db_ing = Ingredient(name=clean_name)
     db.add(db_ing)
     db.commit()
     db.refresh(db_ing)
@@ -218,6 +247,16 @@ def link_ingredient(med_id: int, link: MedIngredientCreate, db: Session = Depend
     ing = db.query(Ingredient).filter(Ingredient.id == link.ingredient_id).first()
     if not ing:
         raise HTTPException(404, "Ingredient not found")
+    existing_link = (
+        db.query(MedicationIngredient)
+        .filter(
+            MedicationIngredient.medication_id == med_id,
+            MedicationIngredient.ingredient_id == link.ingredient_id,
+        )
+        .first()
+    )
+    if existing_link:
+        raise HTTPException(409, f"'{ing.name}' is already linked to '{med.name}'")
     db_link = MedicationIngredient(
         medication_id=med_id,
         ingredient_id=link.ingredient_id,
