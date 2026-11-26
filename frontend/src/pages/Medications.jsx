@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
+  AlertTriangle,
   ArrowLeftRight,
   CheckCircle2,
   GitFork,
@@ -34,8 +35,10 @@ export default function Medications() {
 
   // Modal state
   const [showAddModal, setShowAddModal] = useState(false);
+  const [medToArchive, setMedToArchive] = useState(null);
   const [medForm, setMedForm] = useState(INITIAL_MED_FORM);
   const [submitting, setSubmitting] = useState(false);
+  const [archiving, setArchiving] = useState(false);
 
   // Link ingredient modal state
   const [showLinkModal, setShowLinkModal] = useState(false);
@@ -165,12 +168,16 @@ export default function Medications() {
 
   const handleSoftDelete = async (med) => {
     setError('');
+    setArchiving(true);
     try {
       await api.delete(`/medications/${med.id}`);
       setBanner(`Archived "${med.name}" from active catalog.`);
+      setMedToArchive(null);
       await loadData();
     } catch (err) {
       setError(getErrorMessage(err, 'Failed to archive medication.'));
+    } finally {
+      setArchiving(false);
     }
   };
 
@@ -333,9 +340,10 @@ export default function Medications() {
                         </Link>
                         <button
                           type="button"
-                          onClick={() => handleSoftDelete(med)}
+                          onClick={() => setMedToArchive(med)}
                           className="rounded-lg p-1.5 text-slate-400 transition hover:bg-rose-50 hover:text-rose-600"
                           title="Archive medication"
+                          aria-label={`Archive ${med.name}`}
                         >
                           <Trash2 className="h-4 w-4" />
                         </button>
@@ -592,6 +600,51 @@ export default function Medications() {
               </div>
             </form>
           </div>
+        </div>
+      )}
+
+      {medToArchive && (
+        <div
+          className="fixed inset-0 z-[60] flex items-center justify-center bg-slate-950/45 p-4 backdrop-blur-sm"
+          onClick={() => !archiving && setMedToArchive(null)}
+        >
+          <section
+            role="alertdialog"
+            aria-modal="true"
+            aria-labelledby="archive-medication-title"
+            aria-describedby="archive-medication-description"
+            className="w-full max-w-md rounded-3xl border border-white/80 bg-white/90 p-6 shadow-[0_24px_80px_rgba(15,23,42,0.25)] backdrop-blur-2xl"
+            onClick={(event) => event.stopPropagation()}
+          >
+            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-rose-50 text-rose-600 ring-1 ring-rose-100">
+              <AlertTriangle className="h-5 w-5" />
+            </div>
+            <h3 id="archive-medication-title" className="mt-4 text-lg font-semibold tracking-tight text-slate-900">
+              Archive this medication?
+            </h3>
+            <p id="archive-medication-description" className="mt-2 text-sm leading-6 text-slate-600">
+              <span className="font-semibold text-slate-800">{medToArchive.name}</span> will be removed from the active catalog. You can cancel and keep it in place.
+            </p>
+            <div className="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+              <button
+                type="button"
+                onClick={() => setMedToArchive(null)}
+                disabled={archiving}
+                className="btn-secondary"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={() => handleSoftDelete(medToArchive)}
+                disabled={archiving}
+                className="inline-flex items-center justify-center gap-2 rounded-xl bg-rose-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-rose-700 disabled:cursor-not-allowed disabled:opacity-60"
+              >
+                <Trash2 className="h-4 w-4" />
+                {archiving ? 'Archiving…' : 'Yes, archive'}
+              </button>
+            </div>
+          </section>
         </div>
       )}
     </div>
