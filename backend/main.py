@@ -410,9 +410,10 @@ def upcoming_expiry(days: int = Query(default=7, ge=1), db: Session = Depends(ge
 def trigger_expiry_check(db: Session = Depends(get_db)):
     """
     Manual trigger for the periodic expiry check (demo-friendly).
-    Scans the heap and creates alerts for batches within the threshold.
+    Rebuilds the heap from DB and creates alerts for batches within the threshold.
     """
     alert_threshold = int(os.getenv("ALERT_THRESHOLD_DAYS", "7"))
+    rebuild_heap(db)
     created = get_expiring_batches(db, threshold_days=alert_threshold)
     return {"alerts_created": created}
 

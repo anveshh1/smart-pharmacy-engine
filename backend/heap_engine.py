@@ -108,6 +108,7 @@ def get_expiring_batches(db: Session, threshold_days: int = 7) -> int:
     now_ts = time.time()
     threshold_ts = now_ts + (threshold_days * 86400)  # seconds in a day
     alerts_created = 0
+    to_repush = []
 
     while _expiry_heap and _expiry_heap[0][0] <= threshold_ts:
         expiry_ts, batch_id = heapq.heappop(_expiry_heap)
@@ -120,8 +121,8 @@ def get_expiring_batches(db: Session, threshold_days: int = 7) -> int:
         # Check if alert already exists for this batch
         existing = db.query(Alert).filter(Alert.batch_id == batch_id).first()
         if existing:
-            # Re-push onto heap (it's still active, might need future checks)
-            heapq.heappush(_expiry_heap, (expiry_ts, batch_id))
+            # Defer re-push until after loop so we don't re-pop the same root infinitely
+            to_repush.append((expiry_ts, batch_id))
             continue
 
         # Determine urgency
@@ -142,8 +143,11 @@ def get_expiring_batches(db: Session, threshold_days: int = 7) -> int:
         db.add(alert)
         alerts_created += 1
 
-        # Re-push onto heap (batch is still active)
-        heapq.heappush(_expiry_heap, (expiry_ts, batch_id))
+        # Re-push after loop finishes (batch is still active)
+        to_repush.append((expiry_ts, batch_id))
+
+    for entry in to_repush:
+        heapq.heappush(_expiry_heap, entry)
 
     db.commit()
     return alerts_created
